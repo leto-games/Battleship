@@ -61,6 +61,20 @@
             }
         },
         {
+            "name": "macos-base",
+            "inherits": "base",
+            "hidden": true,
+            "cacheVariables": {
+                "PRESET_DEFINE_MACRO": "__LINUX__",
+                "CMAKE_POSITION_INDEPENDENT_CODE": "ON"
+            },
+            "condition": {
+                "type": "equals",
+                "lhs": "${hostSystemName}",
+                "rhs": "Darwin"
+            }
+        },
+        {
             "name": "termux-base",
             "hidden": true,
             "binaryDir": "${sourceDir}/build/${presetName}",
@@ -136,6 +150,19 @@
                 "CMAKE_BUILD_TYPE": "Debug",
                 "PRESET_DEFINE_MACRO": "__TERMUX__"
             }
+        },
+        {
+            "name": "macos-debug",
+            "displayName": "macos-debug",
+            "inherits": "macos-base",
+            "architecture": {
+                "value": "arm64",
+                "strategy": "external"
+            },
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug",
+                "CORE_BUILD_PRESET": "macos-debug"
+            }
         }
     ],
     "buildPresets": [
@@ -154,6 +181,10 @@
         {
             "name": "linux-debug",
             "configurePreset": "linux-debug"
+        },
+        {
+            "name": "macos-debug",
+            "configurePreset": "macos-debug"
         },
         {
             "name": "termux-debug",
