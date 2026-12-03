@@ -1,4 +1,4 @@
-name: Multi-Platform Build (STM32, Windows & Linux)
+name: Multi-Platform Build (STM32, Windows, Linux & macOS)
 
 on:
   push:
@@ -19,6 +19,10 @@ jobs:
             os: windows-latest
           - preset: "win-release"
             os: windows-latest
+          # macos-latest — единственный arm64-раннер: он же ловит невыровненные
+          # указатели в ABI, которые не видит ld на x86_64 (#93, #124).
+          - preset: "macos-debug"
+            os: macos-latest
     runs-on: ${{ matrix.os }}
 
     steps:
@@ -39,6 +43,12 @@ jobs:
       if: runner.os == 'Windows'
       uses: ilammy/msvc-dev-cmd@v1
 
+    # Игра — разделяемая библиотека без дисплея: SDL не нужен, а ninja и clang
+    # на раннере macOS уже есть.
+    - name: Install Dependencies (macOS)
+      if: runner.os == 'macOS'
+      run: brew install ninja
+
     - name: Configure CMake
       run: cmake --preset ${{ matrix.preset }}
 
@@ -54,3 +64,19 @@ jobs:
         name: ${{ github.event.repository.name }}-${{ matrix.preset }}
         path: dist/${{ matrix.preset }}/
         if-no-files-found: error
+
+  # Единственный обязательный чек: падение macOS-строки роняет его так же, как
+  # и остальных. `always()` не даёт пропустить чек, когда матрица упала.
+  ci-result:
+    name: CI Result
+    if: always()
+    needs: [build-and-pack]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check all matrix jobs status
+        run: |
+          if [[ "${{ needs.build-and-pack.result }}" != "success" ]]; then
+            echo "❌ Один или несколько джобов матрицы завершились с ошибкой."
+            exit 1
+          fi
+          echo "✅ Все сборки успешно пройдены."
