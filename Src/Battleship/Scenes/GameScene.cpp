@@ -4,6 +4,8 @@
 
 #include "../Data/GameData.hpp"
 
+#include <LetoFunctions/Font.hpp>
+
 using namespace Battleship;
 
 GameScene::GameScene(ISceneManager* game)
@@ -18,13 +20,13 @@ GameScene::GameScene(ISceneManager* game)
 	pause_menu.InitBaseCatchers();
 	revanche_answer.InitBaseCatchers();
 
-	pause_menu.SetStyle(MenuStyle::STYLE_3, IFont::FromHandle(leto_api_v1->Font->GetFont(7, 7, 1)));
+	pause_menu.SetStyle(MenuStyle::STYLE_3, leto::font::FindFont(6, LFT_V1_MONO_NORMAL));
 	pause_menu.SetHorizonAlignment(MenuHorizonAlignment::CENTER);
 	pause_menu.Capture();
 
 	RefreshPauseMenu();
 
-	revanche_answer.SetStyle(MenuStyle::STYLE_3, IFont::FromHandle(leto_api_v1->Font->GetFont(7, 7, 1)));
+	revanche_answer.SetStyle(MenuStyle::STYLE_3, leto::font::FindFont(6, LFT_V1_MONO_NORMAL));
 	revanche_answer.SetHorizonAlignment(MenuHorizonAlignment::CENTER);
 	revanche_answer.Capture();
 

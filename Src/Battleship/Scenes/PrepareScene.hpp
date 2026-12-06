@@ -39,6 +39,7 @@ namespace Battleship
 	protected:
 		BattleshipCursor cursor;
 		const IFont* font;
+		const LetoFont_V1* leto_font;
 
 		// Состояние установки лодки
 		enum class PlaceState 

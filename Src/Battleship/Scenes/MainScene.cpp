@@ -50,6 +50,8 @@ void WelcomeScene::Draw(IScreen& _screen)
 //  Главная сцена с "Играть", "Настройки" и т.д.
 // ----------------------------------------------------------------------------------------------------
 
+#include <LetoFunctions/Font.hpp>
+
 MainScene::MainScene(ISceneManager* game) :
 	IScene{ game }, menu{ 4, {35, 30} }, 
 	ship_bitmap{ BM_Ship }, ship_animation{ ship_bitmap, true, 6 },
@@ -58,7 +60,7 @@ MainScene::MainScene(ISceneManager* game) :
 	menu.InitBaseCatchers();
 	exit_question.InitBaseCatchers();
 
-	menu.SetStyle(MenuStyle::STYLE_3, 	IFont::FromHandle(leto_api_v1->Font->GetFont(7, 7, 1)));
+	menu.SetStyle(MenuStyle::STYLE_3, 	leto::font::FindFont(6, LFT_V1_MONO_NORMAL));
 	menu.AppendMenuItem("ИГРАТЬ",		Battleship_Scene::CHOOSE_GM);
 	menu.AppendMenuItem("НАСТРОЙКИ",	Battleship_Scene::SETTINGS);
 

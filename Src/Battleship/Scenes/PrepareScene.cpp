@@ -10,6 +10,8 @@ using namespace Battleship;
 #include "../Bitmaps/Bitmaps.hpp"
 #include <GamesSupport/GameButtonHandlerMiddleware.hpp>
 
+#include <LetoFunctions/Font.hpp>
+
 PlaceShipsScene::PlaceShipsScene(ISceneManager* game)
 	: IScene{ game }, 
 	ship_type_menu{ 8, {70, 6} },
@@ -23,12 +25,13 @@ PlaceShipsScene::PlaceShipsScene(ISceneManager* game)
 	delete_loaded_memory.InitBaseCatchers();
 
 	font = IFont::FromHandle(leto_api_v1->Font->GetFont(7, 7, 1));
+	leto_font = leto::font::FindFont(6, LFT_V1_MONO_NORMAL);
 
-	ship_type_menu.SetStyle(MenuStyle::STYLE_3, font);
+	ship_type_menu.SetStyle(MenuStyle::STYLE_3, leto_font);
 	ship_type_menu.Capture();
 	RefreshMenu();
 
-	load_memory_menu.SetStyle(MenuStyle::STYLE_3, font);
+	load_memory_menu.SetStyle(MenuStyle::STYLE_3, leto_font);
 	load_memory_menu.AppendMenuItem("ЗАГРУЗИТЬ");
 	load_memory_menu.AppendMenuItem("УДАЛИТЬ");
 	load_memory_menu.Capture();
