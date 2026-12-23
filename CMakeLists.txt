@@ -63,6 +63,12 @@ if(${PRESET_DEFINE_MACRO} STREQUAL "__STM32__")
 	set(CMAKE_CXX_FLAGS "${OBJECT_GEN_FLAGS} ${COMPILER_FLAGS} -fno-exceptions -fno-rtti -fno-use-cxa-atexit -fno-threadsafe-statics" CACHE INTERNAL "C++ Compiler Flags")
 	set(CMAKE_ASM_FLAGS "${OBJECT_GEN_FLAGS} -x assembler-with-cpp" CACHE INTERNAL "ASM Compiler Flags")
 
+	# FetchContent-подпроекты (LetoCore/LetoUI/LetoAPI) перезаписывают CMAKE_*_FLAGS
+	# через CACHE INTERNAL (он подразумевает FORCE). Сохраняем флаги проекта,
+	# чтобы вернуть их после FetchContent_MakeAvailable.
+	set(BATTLESHIP_C_FLAGS "${CMAKE_C_FLAGS}")
+	set(BATTLESHIP_CXX_FLAGS "${CMAKE_CXX_FLAGS}")
+	set(BATTLESHIP_ASM_FLAGS "${CMAKE_ASM_FLAGS}")
 	set(CMAKE_EXE_LINKER_FLAGS 
 		"-T${CMAKE_CURRENT_LIST_DIR}/devices/${LINKER_SCRIPT} --specs=nano.specs --specs=nosys.specs -flto -Wl,-Map=${CMAKE_PROJECT_NAME}.map -Wl,--gc-sections -mabi=aapcs -Wl,--print-memory-usage" 
 		CACHE INTERNAL "Linker options")
@@ -179,6 +185,15 @@ else()
         GIT_TAG        main
     )
     FetchContent_MakeAvailable(LetoUI)
+
+    # Подпроекты перезаписали CMAKE_*_FLAGS своими (без -flto и
+    # -fno-threadsafe-statics). Для stm32 без LTO код раздувается так, что
+    # .text/.rodata перестают влезать в GRAM. Возвращаем флаги проекта.
+    if("${PRESET_DEFINE_MACRO}" STREQUAL "__STM32__")
+        set(CMAKE_C_FLAGS "${BATTLESHIP_C_FLAGS}" CACHE INTERNAL "C Compiler Flags" FORCE)
+        set(CMAKE_CXX_FLAGS "${BATTLESHIP_CXX_FLAGS}" CACHE INTERNAL "C++ Compiler Flags" FORCE)
+        set(CMAKE_ASM_FLAGS "${BATTLESHIP_ASM_FLAGS}" CACHE INTERNAL "ASM Compiler Flags" FORCE)
+    endif()
 endif()
 
 target_link_libraries("${PROJECT_NAME}" PUBLIC LetoUI LetoCore LetoAPI)
