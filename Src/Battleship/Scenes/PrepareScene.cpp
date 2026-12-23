@@ -8,7 +8,7 @@ using namespace Battleship;
 // ----------------------------------------------------------------------------------------------------
 
 #include "../Bitmaps/Bitmaps.hpp"
-#include <GamesSupport/GameButtonHandlerMiddleware.hpp>
+#include <Battleship/GameButtonHandlerMiddleware.hpp>
 
 #include <LetoFunctions/Font.hpp>
 
@@ -24,7 +24,6 @@ PlaceShipsScene::PlaceShipsScene(ISceneManager* game)
 	load_memory_menu.InitBaseCatchers();
 	delete_loaded_memory.InitBaseCatchers();
 
-	font = IFont::FromHandle(leto_api_v1->Font->GetFont(7, 7, 1));
 	leto_font = leto::font::FindFont(6, LFT_V1_MONO_NORMAL);
 
 	ship_type_menu.SetStyle(MenuStyle::STYLE_3, leto_font);
@@ -379,14 +378,12 @@ bool PlaceShipsScene::ProcessInput(const AppEvent& event)
 }
 
 #include <Data/StaticText.hpp>
-#include <DrawFunctions/DrawText.hpp>
+#include <LetoFunctions/Draw.hpp>
 #include <Graphics/ShiftScreen.hpp>
 
 void PlaceShipsScene::Draw(IScreen& _screen)
 {
 	ShiftScreen screen(&_screen, _screen.Width() > 128 ? Point2_i{16, 16} : Point2_i{0, 0});
-
-	using namespace DrawFunctions;
 
 	StaticText32 text;
 	my_field->Draw(screen, {1, 1});
@@ -398,7 +395,7 @@ void PlaceShipsScene::Draw(IScreen& _screen)
 		if (!can_place)
 		{
 			text = "БЛИЗКО!";
-			DrawString(screen, { 96 - TextWidth(text, font) / 2, 26 }, text, WhiteColor, BlackColor, true, font);
+			leto::graphics::DrawString(IScreen::ToHandle(&screen), {96 - int(leto::graphics::GetTextWidth(text, leto_font, {1,1}) / 2), 26}, text, leto_font, BlackColor, WhiteColor, {1,1});
 
 			if (!ship_blink.Expired())
 			{
@@ -418,21 +415,21 @@ void PlaceShipsScene::Draw(IScreen& _screen)
 		}
 
 		text = state == PlaceState::PLACE_SHIP ? "РАЗМЕСТИ" : "ПЕРЕМЕСТИ";
-		DrawString(screen, {96 - TextWidth(text, font) / 2, 4}, text, WhiteColor, BlackColor, false, font);
+		leto::graphics::DrawString(IScreen::ToHandle(&screen), {96 - int(leto::graphics::GetTextWidth(text, leto_font, {1,1}) / 2), 4}, text, leto_font, WhiteColor, BlackColor, {1,1});
 		text = "КОРАБЛЬ";
-		DrawString(screen, {96 - TextWidth(text, font) / 2, 12}, text, WhiteColor, BlackColor, false, font);
+		leto::graphics::DrawString(IScreen::ToHandle(&screen), {96 - int(leto::graphics::GetTextWidth(text, leto_font, {1,1}) / 2), 12}, text, leto_font, WhiteColor, BlackColor, {1,1});
 
 		text = "ОТМЕНА";
-		DrawString(screen, {68, 40}, text, WhiteColor, BlackColor, false, font);
+		leto::graphics::DrawString(IScreen::ToHandle(&screen), {68, 40}, text, leto_font, WhiteColor, BlackColor, {1,1});
 
-		button_helper.Draw(screen, {68 + 2 + TextWidth(text, font), 40 - 1});
+		button_helper.Draw(screen, {68 + 2 + int(leto::graphics::GetTextWidth(text, leto_font, {1,1})), 40 - 1});
 	}
 	else if (state == PlaceState::ASK_LOAD_MEMORY)
 	{
 		text = "ОБНАРУЖЕНО";
-		DrawString(screen, {64 - TextWidth(text, font) / 2, 10}, text, WhiteColor, BlackColor, false, font);
+		leto::graphics::DrawString(IScreen::ToHandle(&screen), {64 - int(leto::graphics::GetTextWidth(text, leto_font, {1,1}) / 2), 10}, text, leto_font, WhiteColor, BlackColor, {1,1});
 		text = "СОХРАНЕНИЕ";
-		DrawString(screen, {64 - TextWidth(text, font) / 2, 18}, text, WhiteColor, BlackColor, false, font);
+		leto::graphics::DrawString(IScreen::ToHandle(&screen), {64 - int(leto::graphics::GetTextWidth(text, leto_font, {1,1}) / 2), 18}, text, leto_font, WhiteColor, BlackColor, {1,1});
 		load_memory_menu.Draw(screen);
 		delete_loaded_memory.Draw(screen, {64, 0});
 		return;
@@ -440,14 +437,14 @@ void PlaceShipsScene::Draw(IScreen& _screen)
 	else if (state == PlaceState::CHOOSE_EDIT_SHIP)
 	{
 		text = "ВЫБЕРИ";
-		DrawString(screen, {96 - TextWidth(text, font) / 2, 4}, text, WhiteColor, BlackColor, false, font);
+		leto::graphics::DrawString(IScreen::ToHandle(&screen), {96 - int(leto::graphics::GetTextWidth(text, leto_font, {1,1}) / 2), 4}, text, leto_font, WhiteColor, BlackColor, {1,1});
 		text = "КОРАБЛЬ";
-		DrawString(screen, {96 - TextWidth(text, font) / 2, 12}, text, WhiteColor, BlackColor, false, font);
+		leto::graphics::DrawString(IScreen::ToHandle(&screen), {96 - int(leto::graphics::GetTextWidth(text, leto_font, {1,1}) / 2), 12}, text, leto_font, WhiteColor, BlackColor, {1,1});
 
 		text = "ОТМЕНА";
-		DrawString(screen, {68, 40}, text, WhiteColor, BlackColor, false, font);
+		leto::graphics::DrawString(IScreen::ToHandle(&screen), {68, 40}, text, leto_font, WhiteColor, BlackColor, {1,1});
 
-		button_helper.Draw(screen, {68 + 2 + TextWidth(text, font), 40 - 1});
+		button_helper.Draw(screen, {68 + 2 + int(leto::graphics::GetTextWidth(text, leto_font, {1,1})), 40 - 1});
 	}
 	else
 	{

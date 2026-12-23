@@ -9,7 +9,7 @@
 #define INC_BATTLESHIP_MAKE_HPP_
 
 #include "GamesCollectionExport.h"
-#include <GamesSupport/BaseGame.hpp>
+#include <LetoUI/GameSupport/BaseGame.hpp>
 #include <LetoAPI_V1/Application/LetoApplication_V1.h>
 
 

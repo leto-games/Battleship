@@ -9,7 +9,7 @@
 #define INC_GAME_BATTLESHIP_PREPARE_SCENE_HPP_
 
 #include <SceneManager/ISceneManager.hpp>
-#include <GamesSupport/BaseGame.hpp>
+#include <LetoUI/GameSupport/BaseGame.hpp>
 
 #include <UI/Menu/ParamMenu.hpp>
 #include <UI/Menu/DialogMenu.hpp> 
@@ -28,7 +28,6 @@
 #include <UI/ButtonMultiPressHandler.hpp>
 #include <UI/InputHelperUI.hpp>
 
-#include <Graphics/IFont.hpp>
 
 
 namespace Battleship
@@ -38,7 +37,6 @@ namespace Battleship
 	{
 	protected:
 		BattleshipCursor cursor;
-		const IFont* font;
 		const LetoFont_V1* leto_font;
 
 		// Состояние установки лодки

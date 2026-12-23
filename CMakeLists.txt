@@ -132,6 +132,14 @@ if(DEFINED ENV{LETO_PATH})
 			INTERFACE_INCLUDE_DIRECTORIES "$ENV{LETO_PATH}/LetoCore/include"
 			INTERFACE_COMPILE_DEFINITIONS "LETOCORE_SHARED" # макрос привязан к библиотеке!
 		)
+
+		add_library(LetoUI SHARED IMPORTED GLOBAL)
+		set_target_properties(LetoUI PROPERTIES
+			IMPORTED_IMPLIB "${LIB_DIR}/${LIB_PREFIX}LetoUI.${LIB_EXT}"
+			IMPORTED_LOCATION "${BIN_DIR}/LetoUI.dll"
+			INTERFACE_INCLUDE_DIRECTORIES "$ENV{LETO_PATH}/LetoUI/include"
+			INTERFACE_COMPILE_DEFINITIONS "LETO_UI_SHARED"
+		)
     else()
         set(LIB_PREFIX "lib")
         set(LIB_EXT "a")
@@ -147,6 +155,12 @@ if(DEFINED ENV{LETO_PATH})
 			IMPORTED_LOCATION "${LIB_DIR}/${LIB_PREFIX}LetoCore.${LIB_EXT}"
 			INTERFACE_INCLUDE_DIRECTORIES "$ENV{LETO_PATH}/LetoCore/include"
 		)
+
+		add_library(LetoUI STATIC IMPORTED GLOBAL)
+		set_target_properties(LetoUI PROPERTIES
+			IMPORTED_LOCATION "${LIB_DIR}/${LIB_PREFIX}LetoUI.${LIB_EXT}"
+			INTERFACE_INCLUDE_DIRECTORIES "$ENV{LETO_PATH}/LetoUI/include"
+		)
     endif()
 else()
     message(STATUS "[${PROJECT_NAME}] Переменная окружения LETO_PATH не найдена. Серверная сборка через FetchContent...")
@@ -158,9 +172,16 @@ else()
         GIT_TAG        main
     )
     FetchContent_MakeAvailable(LetoCore)
+
+    FetchContent_Declare(
+        LetoUI
+        GIT_REPOSITORY https://github.com/leto-console/LetoUI
+        GIT_TAG        main
+    )
+    FetchContent_MakeAvailable(LetoUI)
 endif()
 
-target_link_libraries("${PROJECT_NAME}" PUBLIC LetoAPI LetoCore)
+target_link_libraries("${PROJECT_NAME}" PUBLIC LetoUI LetoCore LetoAPI)
 
 install(TARGETS ${PROJECT_NAME}
     RUNTIME DESTINATION bin
