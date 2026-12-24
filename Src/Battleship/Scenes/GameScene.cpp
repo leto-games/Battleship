@@ -4,6 +4,7 @@
 
 #include "../Data/GameData.hpp"
 
+#include <LetoFunctions/Draw.hpp>
 #include <LetoFunctions/Font.hpp>
 
 using namespace Battleship;
@@ -254,7 +255,7 @@ void Battleship::GameScene::CheckStages()
 	}
 }
 
-#include <GamesSupport/GameButtonHandlerMiddleware.hpp>
+#include <Battleship/GameButtonHandlerMiddleware.hpp>
 #include <Input/SystemInputID.hpp>
 
 bool GameScene::ProcessInput(const AppEvent& event)
@@ -400,7 +401,6 @@ bool GameScene::ProcessInput(const AppEvent& event)
 #include <DrawFunctions/DrawLine.hpp>
 #include <DrawFunctions/DrawRectangle.hpp>
 #include <DrawFunctions/DrawBitmap.hpp>
-#include <DrawFunctions/DrawText.hpp>
 
 static void DrawLines(IScreen& screen, Point2_i lu, Point2_i rd, int step)
 {
@@ -419,18 +419,18 @@ static void DrawWaitLines(IScreen& screen)
 
 static void DrawTextCenter(IScreen& screen, int y, StaticTextView text)
 {
-	using namespace DrawFunctions;
+        const LetoFont_V1* font = leto::font::FindFont(7, LFT_V1_MONO_NORMAL);
 
-	DrawString(screen, {64 - TextWidth(text) / 2, y}, text);
+        leto::graphics::DrawString(IScreen::ToHandle(&screen), {64 - int(leto::graphics::GetTextWidth(text, font, {1,1}) / 2), y}, text, font);
 }
 
 #include <Battleship/Bitmaps/Bitmaps.hpp>
 #include <Graphics/ShiftScreen.hpp>
-#include <LetoFunctions/Draw.hpp>
 
 void GameScene::Draw(IScreen& _screen)
 {
 	ShiftScreen screen(&_screen, _screen.Width() > 128 ? Point2_i{16, 16} : Point2_i{0, 0});
+	const LetoFont_V1* font = leto::font::FindFont(7, LFT_V1_MONO_NORMAL);
 
 	using namespace DrawFunctions;
 
@@ -473,7 +473,7 @@ void GameScene::Draw(IScreen& _screen)
 		if (winner != 0)
 		{
 			text = (winner == 1) ? "ВЫ ВЫИГРАЛИ" : "ВЫ ПРОИГРАЛИ";
-			DrawString(screen, {64 - TextWidth(text) / 2, 4}, text, WhiteColor, BlackColor, true);
+			leto::graphics::DrawString(IScreen::ToHandle(&screen), {64 - int(leto::graphics::GetTextWidth(text, font, {1,1}) / 2), 4}, text, font, BlackColor, WhiteColor, {1,1});
 		}
 		return;
 	}
@@ -511,8 +511,6 @@ void GameScene::Draw(IScreen& _screen)
 		}
 	}
 
-	const IFont* font = IFont::FromHandle(leto_api_v1->Font->GetFont(7, 7, 1));
-
 	if (web_mode)
 	{
 		if (!OppOnline())
@@ -520,11 +518,11 @@ void GameScene::Draw(IScreen& _screen)
 			DrawWaitLines(screen);
 
 			text = "СВЯЗЬ С";
-			DrawString(screen, {64 - TextWidth(text) / 2, 20}, text, WhiteColor, BlackColor, false, font);
+			leto::graphics::DrawString(IScreen::ToHandle(&screen), {64 - int(leto::graphics::GetTextWidth(text, font, {1,1}) / 2), 20}, text, font, WhiteColor, BlackColor, {1,1});
 			text = opp_name;
-			DrawString(screen, {64 - TextWidth(text) / 2, 28}, text, WhiteColor, BlackColor, true, font);
+			leto::graphics::DrawString(IScreen::ToHandle(&screen), {64 - int(leto::graphics::GetTextWidth(text, font, {1,1}) / 2), 28}, text, font, BlackColor, WhiteColor, {1,1});
 			text = "ПОТЕРЯНА";
-			DrawString(screen, {64 - TextWidth(text) / 2, 36}, text, WhiteColor, BlackColor, false, font);
+			leto::graphics::DrawString(IScreen::ToHandle(&screen), {64 - int(leto::graphics::GetTextWidth(text, font, {1,1}) / 2), 36}, text, font, WhiteColor, BlackColor, {1,1});
 			return;
 
 		}
@@ -533,11 +531,11 @@ void GameScene::Draw(IScreen& _screen)
 			DrawWaitLines(screen);
 
 			text = "ЖДЕМ";
-			DrawString(screen, {64 - TextWidth(text) / 2, 20}, text, WhiteColor, BlackColor, false, font);
+			leto::graphics::DrawString(IScreen::ToHandle(&screen), {64 - int(leto::graphics::GetTextWidth(text, font, {1,1}) / 2), 20}, text, font, WhiteColor, BlackColor, {1,1});
 			text = "ИГРУ С";
-			DrawString(screen, {64 - TextWidth(text) / 2, 28}, text, WhiteColor, BlackColor, false, font);
+			leto::graphics::DrawString(IScreen::ToHandle(&screen), {64 - int(leto::graphics::GetTextWidth(text, font, {1,1}) / 2), 28}, text, font, WhiteColor, BlackColor, {1,1});
 			text = opp_name;
-			DrawString(screen, {64 - TextWidth(text) / 2, 36}, text, WhiteColor, BlackColor, true, font);
+			leto::graphics::DrawString(IScreen::ToHandle(&screen), {64 - int(leto::graphics::GetTextWidth(text, font, {1,1}) / 2), 36}, text, font, BlackColor, WhiteColor, {1,1});
 			return;
 		}
 	}

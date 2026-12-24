@@ -8,7 +8,7 @@
 #ifndef INC_GAME_BATTLESHIP_GAME_HPP_
 #define INC_GAME_BATTLESHIP_GAME_HPP_
 
-#include <GamesSupport/BaseGame.hpp>
+#include <LetoUI/GameSupport/BaseGame.hpp>
 
 class BattleshipGame final : public BaseGame<32, 512, 12 * 1024>
 {

@@ -9,7 +9,7 @@
 #define INC_GAME_BATTLESHIP_MAIN_SCENE_HPP_
 
 #include <SceneManager/ISceneManager.hpp>
-#include <GamesSupport/BaseGame.hpp>
+#include <LetoUI/GameSupport/BaseGame.hpp>
 
 #include <UI/Menu/ParamMenu.hpp>
 #include <UI/Menu/DialogMenu.hpp>

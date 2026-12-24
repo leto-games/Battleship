@@ -63,6 +63,12 @@ if(${PRESET_DEFINE_MACRO} STREQUAL "__STM32__")
 	set(CMAKE_CXX_FLAGS "${OBJECT_GEN_FLAGS} ${COMPILER_FLAGS} -fno-exceptions -fno-rtti -fno-use-cxa-atexit -fno-threadsafe-statics" CACHE INTERNAL "C++ Compiler Flags")
 	set(CMAKE_ASM_FLAGS "${OBJECT_GEN_FLAGS} -x assembler-with-cpp" CACHE INTERNAL "ASM Compiler Flags")
 
+	# FetchContent-подпроекты (LetoCore/LetoUI/LetoAPI) перезаписывают CMAKE_*_FLAGS
+	# через CACHE INTERNAL (он подразумевает FORCE). Сохраняем флаги проекта,
+	# чтобы вернуть их после FetchContent_MakeAvailable.
+	set(BATTLESHIP_C_FLAGS "${CMAKE_C_FLAGS}")
+	set(BATTLESHIP_CXX_FLAGS "${CMAKE_CXX_FLAGS}")
+	set(BATTLESHIP_ASM_FLAGS "${CMAKE_ASM_FLAGS}")
 	set(CMAKE_EXE_LINKER_FLAGS 
 		"-T${CMAKE_CURRENT_LIST_DIR}/devices/${LINKER_SCRIPT} --specs=nano.specs --specs=nosys.specs -flto -Wl,-Map=${CMAKE_PROJECT_NAME}.map -Wl,--gc-sections -mabi=aapcs -Wl,--print-memory-usage" 
 		CACHE INTERNAL "Linker options")
@@ -132,6 +138,14 @@ if(DEFINED ENV{LETO_PATH})
 			INTERFACE_INCLUDE_DIRECTORIES "$ENV{LETO_PATH}/LetoCore/include"
 			INTERFACE_COMPILE_DEFINITIONS "LETOCORE_SHARED" # макрос привязан к библиотеке!
 		)
+
+		add_library(LetoUI SHARED IMPORTED GLOBAL)
+		set_target_properties(LetoUI PROPERTIES
+			IMPORTED_IMPLIB "${LIB_DIR}/${LIB_PREFIX}LetoUI.${LIB_EXT}"
+			IMPORTED_LOCATION "${BIN_DIR}/LetoUI.dll"
+			INTERFACE_INCLUDE_DIRECTORIES "$ENV{LETO_PATH}/LetoUI/include"
+			INTERFACE_COMPILE_DEFINITIONS "LETO_UI_SHARED"
+		)
     else()
         set(LIB_PREFIX "lib")
         set(LIB_EXT "a")
@@ -147,6 +161,12 @@ if(DEFINED ENV{LETO_PATH})
 			IMPORTED_LOCATION "${LIB_DIR}/${LIB_PREFIX}LetoCore.${LIB_EXT}"
 			INTERFACE_INCLUDE_DIRECTORIES "$ENV{LETO_PATH}/LetoCore/include"
 		)
+
+		add_library(LetoUI STATIC IMPORTED GLOBAL)
+		set_target_properties(LetoUI PROPERTIES
+			IMPORTED_LOCATION "${LIB_DIR}/${LIB_PREFIX}LetoUI.${LIB_EXT}"
+			INTERFACE_INCLUDE_DIRECTORIES "$ENV{LETO_PATH}/LetoUI/include"
+		)
     endif()
 else()
     message(STATUS "[${PROJECT_NAME}] Переменная окружения LETO_PATH не найдена. Серверная сборка через FetchContent...")
@@ -158,9 +178,25 @@ else()
         GIT_TAG        main
     )
     FetchContent_MakeAvailable(LetoCore)
+
+    FetchContent_Declare(
+        LetoUI
+        GIT_REPOSITORY https://github.com/leto-console/LetoUI
+        GIT_TAG        main
+    )
+    FetchContent_MakeAvailable(LetoUI)
+
+    # Подпроекты перезаписали CMAKE_*_FLAGS своими (без -flto и
+    # -fno-threadsafe-statics). Для stm32 без LTO код раздувается так, что
+    # .text/.rodata перестают влезать в GRAM. Возвращаем флаги проекта.
+    if("${PRESET_DEFINE_MACRO}" STREQUAL "__STM32__")
+        set(CMAKE_C_FLAGS "${BATTLESHIP_C_FLAGS}" CACHE INTERNAL "C Compiler Flags" FORCE)
+        set(CMAKE_CXX_FLAGS "${BATTLESHIP_CXX_FLAGS}" CACHE INTERNAL "C++ Compiler Flags" FORCE)
+        set(CMAKE_ASM_FLAGS "${BATTLESHIP_ASM_FLAGS}" CACHE INTERNAL "ASM Compiler Flags" FORCE)
+    endif()
 endif()
 
-target_link_libraries("${PROJECT_NAME}" PUBLIC LetoAPI LetoCore)
+target_link_libraries("${PROJECT_NAME}" PUBLIC LetoUI LetoCore LetoAPI)
 
 install(TARGETS ${PROJECT_NAME}
     RUNTIME DESTINATION bin

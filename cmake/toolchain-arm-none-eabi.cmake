@@ -13,6 +13,9 @@ set(CMAKE_C_COMPILER   arm-none-eabi-gcc)
 set(CMAKE_CXX_COMPILER arm-none-eabi-g++)
 set(CMAKE_ASM_COMPILER arm-none-eabi-gcc)
 set(CMAKE_AR           arm-none-eabi-gcc-ar)
+# gcc-ranlib подгружает плагин LTO; обычный ranlib в тулчейне 15.3 пишет
+# "plugin needed to handle lto object" и архив остаётся без индекса символов.
+set(CMAKE_RANLIB       arm-none-eabi-gcc-ranlib)
 
 # Для утилит используем поиск find_program, чтобы CMake зафиксировал их полные пути
 find_program(CMAKE_OBJCOPY NAMES arm-none-eabi-objcopy REQUIRED)

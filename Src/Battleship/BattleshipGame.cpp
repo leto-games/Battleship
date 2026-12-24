@@ -16,9 +16,9 @@ BattleshipGame::BattleshipGame(const AppBinHeader& header) : BaseGame{ header }
 #include "Bitmaps/Bitmaps.hpp"
 #include "Bitmaps/BitmapsWithEffects.hpp"
 
-#include <DrawFunctions/DrawText.hpp>
+#include <LetoFunctions/Draw.hpp>
 
-#include <GamesSupport/Lobby/LobbyScene.hpp>
+#include <LetoUI/GameSupport/Lobby/LobbyScene.hpp>
 
 using namespace Battleship;
 
@@ -55,14 +55,12 @@ void battleship_ready()
 
 bool BattleshipGame::CustomInit()
 {
-	DrawFunctions::SetDefaultFont(IFont::FromHandle(leto_api_v1->Font->GetFont(8, 8, 0)));
-
 	InitStickers(leto::globals::GetAllocator());
 	
 	my_field = leto_new BattleshipMyField;
 	opp_field = leto_new BattleshipOppField;
 
-	AddSceneBuilder<WelcomeScene>(Battleship_Scene::WELCOME);
+	//AddSceneBuilder<WelcomeScene>(Battleship_Scene::WELCOME);
 	AddSceneBuilder<MainScene>(Battleship_Scene::MAIN);
 	AddSceneBuilder<ChooseGameModeScene>(Battleship_Scene::CHOOSE_GM);
 	AddSceneBuilder<PlaceShipsScene>(Battleship_Scene::PLACE_SHIPS);
@@ -73,7 +71,7 @@ bool BattleshipGame::CustomInit()
 
 	data_processor.RegLobbyData(&Battleship::LobbyData_Common);
 
-	SwitchScene((uint8_t) Battleship_Scene::WELCOME);
+	SwitchScene((uint8_t) Battleship_Scene::MAIN);
 	return true;
 }
 
@@ -92,8 +90,8 @@ void BattleshipGame::Draw(IScreen &screen)
 {
 	BaseGame::Draw(screen);
 
-	DrawFunctions::DrawString(screen, {0,0}, to_text(Battleship::GameStage.GetOrDefault()));
-	DrawFunctions::DrawString(screen, {0,10}, to_text(Battleship::GameStage.GetOrDefault(Battleship::opp_id)));
+	leto::graphics::DrawString(IScreen::ToHandle(&screen), {0,0}, to_text(Battleship::GameStage.GetOrDefault()));
+	leto::graphics::DrawString(IScreen::ToHandle(&screen), {0,10}, to_text(Battleship::GameStage.GetOrDefault(Battleship::opp_id)));
 }
 
 BattleshipGame* GameInstance = nullptr;

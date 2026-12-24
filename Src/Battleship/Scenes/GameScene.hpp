@@ -8,7 +8,7 @@
 #ifndef INC_GAME_TIC_TAC_TOE_GAME_SCENE_HPP_
 #define INC_GAME_TIC_TAC_TOE_GAME_SCENE_HPP_
 
-#include <GamesSupport/BaseGame.hpp>
+#include <LetoUI/GameSupport/BaseGame.hpp>
 #include <SceneManager/IScene.hpp>
 
 #include "../Logic/BattleshipCursor.hpp"
