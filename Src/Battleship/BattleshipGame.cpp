@@ -60,7 +60,7 @@ bool BattleshipGame::CustomInit()
 	my_field = leto_new BattleshipMyField;
 	opp_field = leto_new BattleshipOppField;
 
-	AddSceneBuilder<WelcomeScene>(Battleship_Scene::WELCOME);
+	//AddSceneBuilder<WelcomeScene>(Battleship_Scene::WELCOME);
 	AddSceneBuilder<MainScene>(Battleship_Scene::MAIN);
 	AddSceneBuilder<ChooseGameModeScene>(Battleship_Scene::CHOOSE_GM);
 	AddSceneBuilder<PlaceShipsScene>(Battleship_Scene::PLACE_SHIPS);
@@ -71,7 +71,7 @@ bool BattleshipGame::CustomInit()
 
 	data_processor.RegLobbyData(&Battleship::LobbyData_Common);
 
-	SwitchScene((uint8_t) Battleship_Scene::WELCOME);
+	SwitchScene((uint8_t) Battleship_Scene::MAIN);
 	return true;
 }
 
